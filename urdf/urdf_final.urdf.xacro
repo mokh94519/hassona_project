@@ -1,0 +1,216 @@
+<?xml version="1.0" encoding="utf-8"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="URDF.FINAL">
+
+  <!-- Properties for commonly used values -->
+  <xacro:property name="PI" value="3.14159265359" />
+  
+  <!-- Workspace path property - UPDATE THIS to your actual workspace path -->
+  <xacro:property name="workspace_path" value="/home/zomool/hassona_ws/src/urdf_final_moveit_config" />
+  
+  <!-- Material definitions -->
+  <xacro:property name="material_gray" value="0.89804 0.91765 0.92941 1" />
+  <xacro:property name="material_dark_gray" value="0.75294 0.75294 0.75294 1" />
+
+  <!-- Macro for inertial properties -->
+  <xacro:macro name="inertial_block" params="mass xyz rpy ixx ixy ixz iyy iyz izz">
+    <inertial>
+      <origin xyz="${xyz}" rpy="${rpy}" />
+      <mass value="${mass}" />
+      <inertia ixx="${ixx}" ixy="${ixy}" ixz="${ixz}" 
+               iyy="${iyy}" iyz="${iyz}" izz="${izz}" />
+    </inertial>
+  </xacro:macro>
+
+  <!-- Macro for visual and collision geometry -->
+  <xacro:macro name="geometry_block" params="mesh_file color_rgba">
+    <visual>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="file://${workspace_path}/meshes/visual/${mesh_file}.STL" />
+      </geometry>
+      <material name="">
+        <color rgba="${color_rgba}" />
+      </material>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <geometry>
+        <mesh filename="file://${workspace_path}/meshes/collision/${mesh_file}.STL" />
+      </geometry>
+    </collision>
+  </xacro:macro>
+
+  <!-- World Link (Dummy root link with no inertia) -->
+  <link name="world"/>
+
+  <!-- Base Link -->
+  <link name="base_link">
+    <xacro:inertial_block 
+      mass="1.6724"
+      xyz="-0.0043508 0.087039 0.083214"
+      rpy="0 0 0"
+      ixx="0.0015263" ixy="2.6278E-08" ixz="-3.1832E-08"
+      iyy="0.0017111" iyz="-4.7939E-06" izz="0.0018629" />
+    <xacro:geometry_block mesh_file="base_link" color_rgba="${material_gray}" />
+  </link>
+
+  <!-- World to Base Link Joint (Fixed) -->
+  <joint name="world_to_base" type="fixed">
+    <parent link="world" />
+    <child link="base_link" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+
+  <!-- Empty Link 1 -->
+  <link name="Empty_Link_1">
+    <xacro:inertial_block 
+      mass="3.0273"
+      xyz="0.050043 0.030224 0.051605"
+      rpy="0 0 0"
+      ixx="0.0087602" ixy="-0.00035442" ixz="-0.0039222"
+      iyy="0.013717" iyz="-0.00036422" izz="0.011584" />
+    <xacro:geometry_block mesh_file="Empty_Link_1" color_rgba="${material_gray}" />
+  </link>
+
+  <!-- Joint 1 -->
+  <joint name="_1" type="revolute">
+    <origin xyz="-0.0048172 -0.0042115 0.16038" rpy="0 0 ${PI}" />
+    <parent link="base_link" />
+    <child link="Empty_Link_1" />
+    <axis xyz="0 0 1" />
+    <limit lower="${-PI}" upper="${PI}" effort="100" velocity="2.5" />
+  </joint>
+
+  <!-- Empty Link 2 -->
+  <link name="Empty_Link_2">
+    <xacro:inertial_block 
+      mass="3.8882"
+      xyz="0.17496 8.2959E-06 -0.014432"
+      rpy="0 0 0"
+      ixx="0.0063382" ixy="-5.683E-06" ixz="-3.7338E-06"
+      iyy="0.061524" iyz="-1.3939E-08" izz="0.067348" />
+    <xacro:geometry_block mesh_file="Empty_Link_2" color_rgba="${material_gray}" />
+  </link>
+
+  <!-- Joint 2 -->
+  <joint name="_2" type="revolute">
+    <origin xyz="0.1 -0.03 0.09715" rpy="${-PI/2} 0 0" />
+    <parent link="Empty_Link_1" />
+    <child link="Empty_Link_2" />
+    <axis xyz="0 0 1" />
+    <limit lower="${-PI}" upper="${PI}" effort="100" velocity="2.5" />
+  </joint>
+
+  <!-- Empty Link 3 -->
+  <link name="Empty_Link_3">
+    <xacro:inertial_block 
+      mass="8.0832"
+      xyz="-0.01121 7.1095E-05 0.055084"
+      rpy="0 0 0"
+      ixx="0.010952" ixy="-2.2549E-06" ixz="9.7719E-05"
+      iyy="0.043838" iyz="-2.7152E-06" izz="0.048262" />
+    <xacro:geometry_block mesh_file="Empty_Link_3" color_rgba="${material_dark_gray}" />
+  </link>
+
+  <!-- Joint 3 -->
+  <joint name="_3" type="revolute">
+    <origin xyz="0.35 -0.00024118 0" rpy="0 0 0" />
+    <parent link="Empty_Link_2" />
+    <child link="Empty_Link_3" />
+    <axis xyz="0 0 1" />
+    <limit lower="${-PI}" upper="${PI}" effort="100" velocity="2.5" />
+  </joint>
+
+  <!-- Empty Link 4 -->
+  <link name="Empty_Link_4">
+    <xacro:inertial_block 
+      mass="0.35611"
+      xyz="0.036707 8.565E-07 -0.0027585"
+      rpy="0 0 0"
+      ixx="0.0001737" ixy="1.9196E-10" ixz="-2.5465E-10"
+      iyy="0.00054278" iyz="-1.5553E-11" izz="0.00061841" />
+    <xacro:geometry_block mesh_file="Empty_Link_4" color_rgba="${material_gray}" />
+  </link>
+
+  <!-- Joint 4 -->
+  <joint name="_4" type="revolute">
+    <origin xyz="0.29 0.00024118 0.043" rpy="0 0 ${PI/2}" />
+    <parent link="Empty_Link_3" />
+    <child link="Empty_Link_4" />
+    <axis xyz="0 0 1" />
+    <limit lower="${-PI}" upper="${PI}" effort="100" velocity="2.5" />
+  </joint>
+
+  <!-- Empty Link 5 -->
+  <link name="Empty_Link_5">
+    <xacro:inertial_block 
+      mass="2.1748"
+      xyz="0.065575 -0.0015247 0.028305"
+      rpy="0 0 0"
+      ixx="0.013818" ixy="0.00078918" ixz="-0.00080546"
+      iyy="0.0045783" iyz="-9.2701E-06" izz="0.015278" />
+    <xacro:geometry_block mesh_file="Empty_Link_5" color_rgba="${material_gray}" />
+  </link>
+
+  <!-- Joint 5 -->
+  <joint name="_5" type="revolute">
+    <origin xyz="0.115 0 -0.003" rpy="${-PI/2} 0 ${-PI/2}" />
+    <parent link="Empty_Link_4" />
+    <child link="Empty_Link_5" />
+    <axis xyz="0 0 1" />
+    <limit lower="${-PI}" upper="${PI}" effort="100" velocity="2.5" />
+  </joint>
+
+  <!-- ========== ROS2_CONTROL ========== -->
+  <ros2_control name="GazeboSystem" type="system">
+    <hardware>
+      <plugin>gz_ros2_control/GazeboSimSystem</plugin>
+    </hardware>
+    
+    <joint name="_1">
+      <command_interface name="position">
+        <param name="min">-3.14159</param>
+        <param name="max">3.14159</param>
+      </command_interface>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+    
+    <joint name="_2">
+      <command_interface name="position">
+        <param name="min">-3.14159</param>
+        <param name="max">3.14159</param>
+      </command_interface>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+    
+    <joint name="_3">
+      <command_interface name="position">
+        <param name="min">-3.14159</param>
+        <param name="max">3.14159</param>
+      </command_interface>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+    
+    <joint name="_4">
+      <command_interface name="position">
+        <param name="min">-3.14159</param>
+        <param name="max">3.14159</param>
+      </command_interface>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+    
+    <joint name="_5">
+      <command_interface name="position">
+        <param name="min">-3.14159</param>
+        <param name="max">3.14159</param>
+      </command_interface>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+  </ros2_control>
+
+</robot>
